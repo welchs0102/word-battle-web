@@ -1,26 +1,68 @@
 @import "tailwindcss";
 
+/*
+  컬러 팔레트: 브리프의 애니메이션 만화풍 톤.
+  - 배경: 크림색 종이 질감
+  - 포인트: 채도 높은 노랑/빨강/파랑
+  - 아웃라인/섀도우: 항상 정면 검정 (하드 섀도우)
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --wb-bg: #f4ecd8;          /* 크림 배경 */
+  --wb-yellow: #FFD93D;
+  --wb-red: #FF4B4B;
+  --wb-blue: #4BB4FF;
+  --wb-black: #000000;
+  --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
+  --font-display: var(--font-black-han-sans), var(--font-noto-sans-kr), system-ui, sans-serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-wb-bg: var(--wb-bg);
+  --color-wb-yellow: var(--wb-yellow);
+  --color-wb-red: var(--wb-red);
+  --color-wb-blue: var(--wb-blue);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  /*
+    종이 질감: 비용 없는 미세한 도트 패턴을 radial-gradient로 만듦.
+    이미지 에셋을 따로 쓰지 않으려고 CSS만으로 해결.
+  */
+  background-color: var(--wb-bg);
+  background-image: radial-gradient(rgba(0,0,0,0.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/*
+  .wb-card — 카드/패널 공용 스타일.
+  두꺼운 검은 테두리 + 하드 섀도우 = 만화 패널 룩.
+*/
+.wb-card {
+  border: 4px solid var(--wb-black);
+  box-shadow: 6px 6px 0 0 var(--wb-black);
+  background: white;
+}
+
+/* 버튼도 같은 톤. 클릭 시 섀도우가 사라지며 눌리는 느낌. */
+.wb-btn {
+  border: 4px solid var(--wb-black);
+  box-shadow: 6px 6px 0 0 var(--wb-black);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+.wb-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 0 var(--wb-black);
+}
+.wb-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 0 var(--wb-black);
+}
+
+.font-display {
+  font-family: var(--font-display);
 }

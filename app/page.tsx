@@ -1,65 +1,59 @@
-import Image from "next/image";
+'use client';
+
+// 시작 화면. 난이도 선택 → 사전 로딩 & 전투 시작 → /battle로 이동.
+// 클라이언트 컴포넌트인 이유: zustand 훅과 useRouter 모두 브라우저에서만 유효.
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useBattleStore } from '@/lib/store/battleStore';
+import { Logo } from '@/components/Logo';
 
 export default function Home() {
+  const router = useRouter();
+  const init = useBattleStore((s) => s.init);
+  const startBattle = useBattleStore((s) => s.startBattle);
+  const status = useBattleStore((s) => s.status);
+  const dictReady = useBattleStore((s) => s.dict !== null);
+
+  // 페이지 진입 시 사전 로딩을 미리 시작해두면 실제 전투 진입 때 대기가 짧다.
+  useEffect(() => {
+    init();
+  }, [init]);
+
+  const start = (difficulty: 'easy' | 'hard') => {
+    if (!dictReady) return;
+    startBattle(difficulty);
+    router.push('/battle');
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="flex-1 flex flex-col items-center justify-center px-6 py-10 gap-10">
+      <header className="text-center">
+        <Logo size="lg" />
+        <p className="mt-6 text-lg font-bold">한국어 끝말잇기 1:1 대전</p>
+      </header>
+
+      <section className="w-full max-w-md flex flex-col gap-4">
+        <button
+          onClick={() => start('easy')}
+          disabled={!dictReady}
+          className="wb-btn bg-wb-blue text-white text-3xl py-5 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          EASY 봇
+        </button>
+        <button
+          onClick={() => start('hard')}
+          disabled={!dictReady}
+          className="wb-btn bg-wb-red text-white text-3xl py-5 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          HARD 봇
+        </button>
+        <p className="text-center text-sm opacity-70 h-5">
+          {status === 'loading' && '사전 로딩 중…'}
+          {status !== 'loading' && !dictReady && '대기 중…'}
+          {dictReady && '준비 완료'}
+        </p>
+      </section>
+    </main>
   );
 }
