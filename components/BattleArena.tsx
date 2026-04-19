@@ -9,12 +9,14 @@ type Props = {
   wordLog: WordLogEntry[];
   playerName: string;
   opponentName: string;
-  centerSlot?: React.ReactNode;
+  showCoachMark?: boolean;
+  label?: string;
 };
 
-export function BattleArena({ wordLog, playerName, opponentName, centerSlot }: Props) {
+export function BattleArena({ wordLog, playerName, opponentName, showCoachMark, label }: Props) {
   const lastOpponent = [...wordLog].reverse().find((e) => e.speaker === 1);
   const lastPlayer = [...wordLog].reverse().find((e) => e.speaker === 0);
+  const empty = !lastOpponent && !lastPlayer;
 
   const centerRef = useCallback((node: HTMLDivElement | null) => {
     if (node) {
@@ -25,59 +27,76 @@ export function BattleArena({ wordLog, playerName, opponentName, centerSlot }: P
 
   return (
     <div className="flex flex-col flex-1 min-h-0 justify-center px-1 sm:px-2 py-1">
+      {label && (
+        <div className="text-[10px] sm:text-xs font-bold opacity-40 px-1 mb-1 tracking-wider uppercase">
+          {label}
+        </div>
+      )}
       <div
         ref={centerRef}
-        className="flex items-center justify-between px-3 sm:px-6 gap-2 bg-white border-2 border-black py-4 sm:py-8"
+        className="flex items-center justify-between px-4 sm:px-8 gap-2 bg-white border-2 border-black min-h-[80px] sm:min-h-[120px]"
         style={{ boxShadow: '3px 3px 0 0 #000' }}
       >
-        {/* 상대 단어 (왼쪽) */}
-        <div className="flex-1 min-w-0">
-          <AnimatePresence mode="popLayout">
-            {lastOpponent ? (
-              <motion.div
-                key={lastOpponent.word}
-                initial={{ opacity: 0, x: -20, scale: 0.9 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-                className="flex flex-col items-start"
-              >
-                <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{opponentName}</span>
-                <WordBubble word={lastOpponent.word} isPlayer={false} />
-              </motion.div>
-            ) : (
-              <motion.div key="empty-opponent" className="text-xs sm:text-sm opacity-30 font-display px-1">
-                ...
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        {empty && showCoachMark ? (
+          <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10 gap-2">
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+              className="text-3xl sm:text-4xl"
+            >
+              👆
+            </motion.div>
+            <span className="font-display text-sm sm:text-lg font-bold opacity-60">
+              상단에 단어를 입력하세요!
+            </span>
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 min-w-0 py-3 sm:py-6">
+              <AnimatePresence mode="popLayout">
+                {lastOpponent ? (
+                  <motion.div
+                    key={lastOpponent.word}
+                    initial={{ opacity: 0, x: -20, scale: 0.9 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+                    className="flex flex-col items-start"
+                  >
+                    <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{opponentName}</span>
+                    <WordBubble word={lastOpponent.word} isPlayer={false} />
+                  </motion.div>
+                ) : (
+                  <motion.div key="empty-opponent" className="text-xs sm:text-sm opacity-30 font-display px-1">
+                    ...
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
-        {/* 중앙 힌트 */}
-        {centerSlot && <div className="shrink-0">{centerSlot}</div>}
-
-        {/* 내 단어 (오른쪽) */}
-        <div className="flex-1 min-w-0">
-          <AnimatePresence mode="popLayout">
-            {lastPlayer ? (
-              <motion.div
-                key={lastPlayer.word}
-                initial={{ opacity: 0, x: 20, scale: 0.9 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-                className="flex flex-col items-end"
-              >
-                <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{playerName}</span>
-                <WordBubble word={lastPlayer.word} isPlayer={true} />
-              </motion.div>
-            ) : (
-              <motion.div key="empty-player" className="text-xs sm:text-sm opacity-30 font-display px-1 text-right">
-                ...
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <div className="flex-1 min-w-0 py-3 sm:py-6">
+              <AnimatePresence mode="popLayout">
+                {lastPlayer ? (
+                  <motion.div
+                    key={lastPlayer.word}
+                    initial={{ opacity: 0, x: 20, scale: 0.9 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+                    className="flex flex-col items-end"
+                  >
+                    <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{playerName}</span>
+                    <WordBubble word={lastPlayer.word} isPlayer={true} />
+                  </motion.div>
+                ) : (
+                  <motion.div key="empty-player" className="text-xs sm:text-sm opacity-30 font-display px-1 text-right">
+                    ...
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

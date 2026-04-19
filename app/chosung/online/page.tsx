@@ -190,13 +190,18 @@ export default function ChosungOnlinePage() {
   return (
     <ScreenShakeOnline>
       <main className="flex flex-col h-[45dvh] sm:h-dvh max-w-2xl mx-auto w-full px-2 sm:px-4">
-        <section className="shrink-0 pt-2 pb-1">
+        <div className="shrink-0 pt-1.5 pb-0.5 flex justify-center">
+          <button onClick={handleBack} className="font-display text-xl tracking-tight" style={{ textShadow: '2px 2px 0 #000', WebkitTextStroke: '1px #000', color: '#A78BFA' }}>
+            초성 배틀
+          </button>
+        </div>
+
+        <section className="shrink-0 pb-1">
           <div className="flex items-center gap-1.5 sm:gap-2 bg-white border-2 border-black px-2 py-1 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
             <WordInput
               disabled={!myTurn}
               placeholder={myTurn ? `"${cho1}${cho2}" 입력` : '상대 차례…'}
               onSubmit={submitWord}
-              showCoachMark={wordLog.length === 0}
             />
           </div>
         </section>
@@ -222,6 +227,8 @@ export default function ChosungOnlinePage() {
           wordLog={remappedLog}
           playerName={me.name}
           opponentName={opponent.name}
+          showCoachMark={myTurn}
+          label="대결"
         />
 
         <WordStrikeOnline myIndex={myIndex!} />
