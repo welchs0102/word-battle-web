@@ -89,94 +89,71 @@ export function HPBar({ hp, maxHp, side, name, sublabel, isActive }: Props) {
 
   return (
     <motion.div
-      animate={
-        isLow
-          ? { x: [0, -1.5, 1.5, -1.5, 1.5, 0] }
-          : undefined
-      }
-      transition={isLow ? { duration: 0.4, repeat: Infinity } : undefined}
-      className={`wb-card bg-white p-4 ${isActive ? 'ring-4 ring-wb-yellow' : ''}`}
-      style={{ overflow: 'visible' }}
+      animate={cardControls}
+      className={`flex items-center gap-1.5 ${alignRight ? 'flex-row-reverse' : ''}`}
     >
-      <motion.div animate={cardControls}>
-        <div className={`flex items-baseline gap-3 ${alignRight ? 'flex-row-reverse text-right' : ''}`}>
-          <div className="font-display text-3xl">{name}</div>
-          {sublabel && <div className="text-xs font-bold opacity-70">{sublabel}</div>}
-        </div>
-
-        {/* 바 영역 — 파편이 밖으로 튀어야 해서 wrapper는 overflow-visible, 내부 바만 overflow-hidden */}
-        <div className="relative mt-2" style={{ overflow: 'visible' }}>
-          <div className="relative h-6 border-4 border-black bg-gray-200 overflow-hidden">
+      <div className="shrink-0 flex items-baseline gap-1">
+        {sublabel && <span className="text-[10px] font-bold opacity-50">{sublabel}</span>}
+        <span className={`font-display text-sm leading-none ${isActive ? 'text-wb-blue' : ''}`}>{name}</span>
+      </div>
+      <div className="relative flex-1 min-w-0" style={{ overflow: 'visible' }}>
+        <motion.div
+          animate={isLow ? { x: [0, -1, 1, -1, 1, 0] } : { x: 0 }}
+          transition={isLow ? { duration: 0.4, repeat: Infinity } : { duration: 0.15 }}
+          className="relative h-3 border-2 border-black bg-gray-200 overflow-hidden"
+        >
+          <motion.div
+            className={`absolute top-0 bottom-0 bg-gradient-to-r from-wb-red via-[#FF9A3D] to-wb-yellow ${alignRight ? 'right-0' : 'left-0'}`}
+            initial={false}
+            animate={{ width: `${pct}%` }}
+            transition={{ type: 'spring', stiffness: 320, damping: 14 }}
+          />
+          <motion.div
+            aria-hidden
+            initial={{ opacity: 0 }}
+            animate={flashControls}
+            className="absolute inset-0 bg-white pointer-events-none"
+          />
+        </motion.div>
+        <div className="pointer-events-none absolute inset-0 overflow-visible">
+          {shards.map((s) => (
             <motion.div
-              className={`absolute top-0 bottom-0 bg-gradient-to-r from-wb-red via-[#FF9A3D] to-wb-yellow ${alignRight ? 'right-0' : 'left-0'}`}
-              initial={false}
-              animate={{ width: `${pct}%` }}
-              // 낮은 damping으로 바가 "툭 떨어진 후 살짝 되튕기는" 과장.
-              transition={{ type: 'spring', stiffness: 320, damping: 14 }}
-            />
-            <motion.div
-              aria-hidden
-              initial={{ opacity: 0 }}
-              animate={flashControls}
-              className="absolute inset-0 bg-white pointer-events-none"
-            />
-          </div>
-
-          {/* 파편 레이어 — overflow-visible이라 바 바깥까지 튀어나감 */}
-          <div className="pointer-events-none absolute inset-0 overflow-visible">
-            {shards.map((s) => (
-              <motion.div
-                key={s.id}
-                className="absolute"
-                style={{
-                  // 파편 시작점: 바 경계선 부근 (데미지가 "깎이는" 지점)
-                  left: alignRight ? `${100 - pct}%` : `${pct}%`,
-                  top: '50%',
-                  width: s.size,
-                  height: s.size,
-                }}
-                initial={{ x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 }}
-                animate={{
-                  x: s.dx,
-                  // 위로 튀었다가 중력으로 떨어지는 느낌: 중간에 올라갔다 내려감
-                  y: [0, s.dy, s.dy + 80],
-                  rotate: s.rot,
-                  opacity: [1, 1, 0],
-                  scale: [1, 1, 0.6],
-                }}
-                transition={{ duration: 0.7, ease: 'easeOut', times: [0, 0.4, 1] }}
-              >
-                {s.shape === 'rect' ? (
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      background: s.color,
-                      border: '2px solid #000',
-                    }}
-                  />
-                ) : (
-                  // 삼각형: CSS border 트릭. 색 지정은 borderBottomColor로.
-                  <div
-                    style={{
-                      width: 0,
-                      height: 0,
-                      borderLeft: `${s.size / 2}px solid transparent`,
-                      borderRight: `${s.size / 2}px solid transparent`,
-                      borderBottom: `${s.size}px solid ${s.color}`,
-                      filter: 'drop-shadow(1px 1px 0 #000)',
-                    }}
-                  />
-                )}
-              </motion.div>
-            ))}
-          </div>
+              key={s.id}
+              className="absolute"
+              style={{
+                left: alignRight ? `${100 - pct}%` : `${pct}%`,
+                top: '50%',
+                width: s.size * 0.7,
+                height: s.size * 0.7,
+              }}
+              initial={{ x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 }}
+              animate={{
+                x: s.dx * 0.6,
+                y: [0, s.dy * 0.6, s.dy * 0.6 + 50],
+                rotate: s.rot,
+                opacity: [1, 1, 0],
+                scale: [1, 1, 0.6],
+              }}
+              transition={{ duration: 0.7, ease: 'easeOut', times: [0, 0.4, 1] }}
+            >
+              {s.shape === 'rect' ? (
+                <div style={{ width: '100%', height: '100%', background: s.color, border: '1px solid #000' }} />
+              ) : (
+                <div
+                  style={{
+                    width: 0, height: 0,
+                    borderLeft: `${(s.size * 0.7) / 2}px solid transparent`,
+                    borderRight: `${(s.size * 0.7) / 2}px solid transparent`,
+                    borderBottom: `${s.size * 0.7}px solid ${s.color}`,
+                    filter: 'drop-shadow(1px 1px 0 #000)',
+                  }}
+                />
+              )}
+            </motion.div>
+          ))}
         </div>
-
-        <div className={`mt-1 text-sm font-bold ${alignRight ? 'text-right' : ''}`}>
-          HP {hp} / {maxHp}
-        </div>
-      </motion.div>
+      </div>
+      <span className="shrink-0 text-[10px] font-bold tabular-nums">{hp}/{maxHp}</span>
     </motion.div>
   );
 }

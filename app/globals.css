@@ -66,3 +66,13 @@ body {
 .font-display {
   font-family: var(--font-display);
 }
+
+[data-game="chosung"] {
+  --wb-bg: #e8e0f0;
+  --wb-yellow: #A78BFA;
+  --wb-red: #EC4899;
+  --wb-blue: #06B6D4;
+  background-color: var(--wb-bg);
+  background-image: radial-gradient(rgba(100,50,150,0.06) 1px, transparent 1px);
+  background-size: 6px 6px;
+}

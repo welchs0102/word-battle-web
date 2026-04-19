@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useBattleStore } from '@/lib/store/battleStore';
-import { HPBar } from '@/components/HPBar';
 import { ScreenShake } from '@/components/ScreenShake';
 import { WordStrike } from '@/components/WordStrike';
 import { TurnTimer } from '@/components/TurnTimer';
@@ -11,6 +10,7 @@ import { WordInput } from '@/components/WordInput';
 import { ChatLog } from '@/components/ChatLog';
 import { KOScreen } from '@/components/KOScreen';
 import { getAcceptableHeads } from '@/lib/engine/rules';
+import { MiniHP } from '@/components/MiniHP';
 import { AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/Logo';
 
@@ -35,7 +35,7 @@ export default function BattlePage() {
 
   useEffect(() => {
     if (status === 'idle' || status === 'loading') {
-      router.replace('/');
+      router.replace('/word-battle');
     }
   }, [status, router]);
 
@@ -60,7 +60,7 @@ export default function BattlePage() {
   };
 
   const handleChangeDifficulty = () => {
-    router.push('/');
+    router.push('/word-battle');
   };
 
   const handleSubmit = (word: string) => {
@@ -81,67 +81,36 @@ export default function BattlePage() {
     <ScreenShake>
       <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-4">
         {/* 로고 — 홈으로 돌아가기 */}
-        <div className="shrink-0 pt-3 pb-3 flex justify-center">
+        <div className="shrink-0 pt-2 pb-1 flex justify-center">
           <Logo size="sm" />
         </div>
 
-        {/* HP bars — BOT 왼쪽, YOU 오른쪽 */}
-        <section className="shrink-0 pb-2 grid grid-cols-2 gap-4">
-          <HPBar
-            name={p1.name}
-            hp={p1.hp}
-            maxHp={p1.maxHp}
-            side="left"
-            isActive={currentTurn === 1}
-            sublabel={difficulty.toUpperCase()}
-          />
-          <HPBar
-            name={p0.name}
-            hp={p0.hp}
-            maxHp={p0.maxHp}
-            side="right"
-            isActive={currentTurn === 0}
-          />
-        </section>
-
-        {/* 타이머 + 다음 글자 힌트 — HP바와 채팅창 사이 */}
-        <div className="shrink-0 flex items-center justify-center gap-3 py-1">
-          <TurnTimer
-            key={turnSeq}
-            seconds={TURN_SECONDS}
-            active={status === 'playing'}
-            onTimeout={handleTimeout}
-          />
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold opacity-50">다음</span>
-            {nextHeads ? (
-              nextHeads.map((h) => (
-                <span
-                  key={h}
-                  className="font-display text-lg border-2 border-black bg-wb-yellow px-1.5 leading-tight"
-                  style={{ boxShadow: '2px 2px 0 0 #000' }}
-                >
-                  {h}
-                </span>
-              ))
-            ) : (
-              <span className="text-xs opacity-40">자유</span>
-            )}
-          </div>
-        </div>
-
-        {/* 채팅 영역 — 카카오톡처럼 아래에서 위로 쌓임 */}
         <div className="flex-1 min-h-0 py-2">
           <ChatLog wordLog={wordLog} playerName={p0.name} botName={p1.name} />
         </div>
 
-        {/* 하단 입력 바 */}
         <section className="shrink-0 pb-3">
+          <MiniHP
+            leftName={p1.name}
+            leftHp={p1.hp}
+            rightName={p0.name}
+            rightHp={p0.hp}
+            maxHp={p1.maxHp}
+            nextHeads={nextHeads}
+          />
           <div className="wb-card bg-white px-3 py-2">
             <WordInput
               disabled={!myTurn}
-              placeholder={myTurn ? '단어 입력 후 Enter' : '상대 차례…'}
+              placeholder={myTurn ? '단어를 입력하세요' : '상대 차례…'}
               onSubmit={handleSubmit}
+              timerSlot={
+                <TurnTimer
+                  key={turnSeq}
+                  seconds={TURN_SECONDS}
+                  active={status === 'playing'}
+                  onTimeout={handleTimeout}
+                />
+              }
             />
           </div>
         </section>
@@ -157,6 +126,7 @@ export default function BattlePage() {
               wordLog={wordLog}
               onRematch={handleRematch}
               onChangeDifficulty={handleChangeDifficulty}
+              onGoHome={() => router.push('/')}
             />
           )}
         </AnimatePresence>

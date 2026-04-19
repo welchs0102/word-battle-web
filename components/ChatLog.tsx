@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { WordLogEntry } from '@/lib/store/battleStore';
+import { setEffectAnchorY } from '@/lib/effectAnchor';
 
 type Props = {
   wordLog: WordLogEntry[];
@@ -12,6 +13,12 @@ type Props = {
 
 export function ChatLog({ wordLog, playerName, botName }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastMsgCb = useCallback((node: HTMLDivElement | null) => {
+    if (node) {
+      const rect = node.getBoundingClientRect();
+      setEffectAnchorY(rect.top + rect.height / 2);
+    }
+  }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -42,6 +49,7 @@ export function ChatLog({ wordLog, playerName, botName }: Props) {
               return (
                 <motion.div
                   key={`${i}-${w}`}
+                  ref={i === wordLog.length - 1 ? lastMsgCb : undefined}
                   initial={{ opacity: 0, y: 16, scale: 0.92 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 24 }}

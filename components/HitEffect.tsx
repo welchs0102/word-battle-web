@@ -152,7 +152,7 @@ export function HitEffect({ show, variant, onDone }: Props) {
             initial={{ scale: 0, rotate: angle - 15 }}
             animate={{ scale: [0, 1.7, 1.25], rotate: angle }}
             transition={{ duration: 0.4, ease: [0.2, 1.6, 0.5, 1] }}
-            className="relative px-8 py-3 font-display text-7xl sm:text-8xl"
+            className="relative px-5 py-2 font-display text-5xl sm:text-8xl"
             style={{
               background: pal.boxBg,
               color: pal.boxText,

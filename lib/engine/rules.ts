@@ -27,9 +27,11 @@ const CHO_O = 11; // ㅇ
 // 이 조합에서 ㄹ/ㄴ이 ㅇ으로 바뀐다 (려→여, 리→이, 녀→여 등).
 const I_LIKE_MEDIALS = new Set<number>([2, 6, 12, 17, 20]);
 
-type Jamo = { cho: number; jung: number; jong: number } | null;
+export type Jamo = { cho: number; jung: number; jong: number } | null;
 
-function decompose(char: string): Jamo {
+export const CHOSUNG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'] as const;
+
+export function decompose(char: string): Jamo {
   // 한 글자가 아니거나 한글 음절 범위를 벗어나면 분해하지 않는다.
   if (char.length !== 1) return null;
   const code = char.charCodeAt(0) - HANGUL_BASE;

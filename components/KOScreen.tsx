@@ -10,10 +10,17 @@ type Props = {
   wordLog: WordLogEntry[];
   onRematch: () => void;
   onChangeDifficulty: () => void;
+  onGoHome?: () => void;
 };
 
-export function KOScreen({ youWon, playerName, botName, wordLog, onRematch, onChangeDifficulty }: Props) {
+export function KOScreen({ youWon, playerName, botName, wordLog, onRematch, onChangeDifficulty, onGoHome }: Props) {
   const winnerName = youWon ? playerName : botName;
+
+  const spinColor = youWon
+    ? 'repeating-conic-gradient(from 0deg, rgba(255,217,61,0.8) 0deg 4deg, rgba(78,205,196,0.3) 4deg 8deg, transparent 8deg 12deg)'
+    : 'repeating-conic-gradient(from 0deg, rgba(255,0,51,0.7) 0deg 4deg, transparent 4deg 12deg)';
+
+  const bigText = youWon ? 'WIN' : 'K.O.';
 
   return (
     <motion.div
@@ -21,7 +28,7 @@ export function KOScreen({ youWon, playerName, botName, wordLog, onRematch, onCh
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25 }}
-      style={{ background: 'rgba(0,0,0,0.92)' }}
+      style={{ background: youWon ? 'rgba(0,0,0,0.88)' : 'rgba(0,0,0,0.92)' }}
     >
       {/* 센터링 래퍼 — rotate 애니메이션과 위치 분리 */}
       <div
@@ -30,59 +37,74 @@ export function KOScreen({ youWon, playerName, botName, wordLog, onRematch, onCh
       >
         <motion.div
           initial={{ rotate: 0, opacity: 0 }}
-          animate={{ rotate: 360, opacity: 0.5 }}
+          animate={{ rotate: 360, opacity: youWon ? 0.6 : 0.5 }}
           transition={{
-            rotate: { duration: 10, ease: 'linear', repeat: Infinity },
+            rotate: { duration: youWon ? 8 : 10, ease: 'linear', repeat: Infinity },
             opacity: { duration: 0.5, delay: 0.15 },
           }}
           style={{
             width: '200vmax',
             height: '200vmax',
             flexShrink: 0,
-            background:
-              'repeating-conic-gradient(from 0deg, rgba(255,217,61,0.7) 0deg 4deg, transparent 4deg 12deg)',
+            background: spinColor,
             maskImage: 'radial-gradient(circle, transparent 5%, black 35%)',
             WebkitMaskImage: 'radial-gradient(circle, transparent 5%, black 35%)',
           }}
         />
       </div>
 
-      <div className="relative flex items-center justify-center gap-2 sm:gap-6 z-10">
-        <motion.span
-          className="font-display text-[28vw] sm:text-[20vw] leading-none text-wb-red"
-          style={{ WebkitTextStroke: '4px #000', textShadow: '10px 10px 0 #000' }}
-          initial={{ x: '-60vw', rotate: -20, opacity: 0 }}
-          animate={{ x: 0, rotate: -8, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.15 }}
+      {youWon ? (
+        <motion.div
+          className="relative flex items-center justify-center z-10"
+          initial={{ scale: 0, rotate: -15 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.15 }}
         >
-          K
-        </motion.span>
-        <motion.span
-          className="font-display text-[10vw] sm:text-[8vw] text-white"
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.2 }}
-        >
-          .
-        </motion.span>
-        <motion.span
-          className="font-display text-[28vw] sm:text-[20vw] leading-none text-wb-red"
-          style={{ WebkitTextStroke: '4px #000', textShadow: '10px 10px 0 #000' }}
-          initial={{ x: '60vw', rotate: 20, opacity: 0 }}
-          animate={{ x: 0, rotate: 8, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.15 }}
-        >
-          O
-        </motion.span>
-        <motion.span
-          className="font-display text-[10vw] sm:text-[8vw] text-white"
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.2 }}
-        >
-          .
-        </motion.span>
-      </div>
+          <span
+            className="font-display text-[32vw] sm:text-[22vw] leading-none text-wb-yellow"
+            style={{ WebkitTextStroke: '5px #000', textShadow: '12px 12px 0 #000, 0 0 60px rgba(255,217,61,0.5)' }}
+          >
+            {bigText}
+          </span>
+        </motion.div>
+      ) : (
+        <div className="relative flex items-center justify-center gap-2 sm:gap-6 z-10">
+          <motion.span
+            className="font-display text-[28vw] sm:text-[20vw] leading-none text-wb-red"
+            style={{ WebkitTextStroke: '4px #000', textShadow: '10px 10px 0 #000' }}
+            initial={{ x: '-60vw', rotate: -20, opacity: 0 }}
+            animate={{ x: 0, rotate: -8, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.15 }}
+          >
+            K
+          </motion.span>
+          <motion.span
+            className="font-display text-[10vw] sm:text-[8vw] text-white"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.5, duration: 0.2 }}
+          >
+            .
+          </motion.span>
+          <motion.span
+            className="font-display text-[28vw] sm:text-[20vw] leading-none text-wb-red"
+            style={{ WebkitTextStroke: '4px #000', textShadow: '10px 10px 0 #000' }}
+            initial={{ x: '60vw', rotate: 20, opacity: 0 }}
+            animate={{ x: 0, rotate: 8, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.15 }}
+          >
+            O
+          </motion.span>
+          <motion.span
+            className="font-display text-[10vw] sm:text-[8vw] text-white"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.5, duration: 0.2 }}
+          >
+            .
+          </motion.span>
+        </div>
+      )}
 
       <motion.div
         className="relative z-10 mt-6 flex flex-col items-center gap-2"
@@ -94,11 +116,11 @@ export function KOScreen({ youWon, playerName, botName, wordLog, onRematch, onCh
           className={`wb-card px-6 py-2 font-display text-3xl sm:text-5xl ${
             youWon ? 'bg-wb-yellow text-black' : 'bg-black text-wb-red border-white'
           }`}
-          style={{ boxShadow: '6px 6px 0 0 #000' }}
+          style={{ boxShadow: youWon ? '6px 6px 0 0 #000, 0 0 30px rgba(255,217,61,0.4)' : '6px 6px 0 0 #000' }}
         >
-          {youWon ? 'YOU WIN' : 'YOU LOSE'}
+          {youWon ? '🏆 VICTORY!' : 'YOU LOSE'}
         </div>
-        <div className="text-white/80 text-sm font-bold">승자: {winnerName}</div>
+        <div className="text-white/80 text-sm font-bold">{youWon ? `${winnerName} 승리!` : `승자: ${winnerName}`}</div>
       </motion.div>
 
       <motion.div
@@ -119,6 +141,14 @@ export function KOScreen({ youWon, playerName, botName, wordLog, onRematch, onCh
         >
           난이도 바꾸기
         </button>
+        {onGoHome && (
+          <button
+            onClick={onGoHome}
+            className="wb-btn bg-white/20 text-white border-white/40 px-6 py-3 text-lg sm:text-xl font-display"
+          >
+            홈으로
+          </button>
+        )}
       </motion.div>
 
       {wordLog.length > 0 && (

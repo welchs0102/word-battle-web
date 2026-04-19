@@ -19,11 +19,9 @@ const PRESET: Record<Kind, {
   dur: number;
   flashColor: string;
   flashPeak: number;
-  zoomFrames: number[]; // scale keyframes
+  zoomFrames: number[];
 }> = {
-  // 피격 — 강한 빨강 + 큰 쉐이크 + 화면이 당겨들어오는 느낌(줌-인)
   self:  { amp: 16, cycles: 10, dur: 0.5,  flashColor: '#FF0033', flashPeak: 0.75, zoomFrames: [1, 1.04, 0.99, 1] },
-  // 적중 — 노랑/주황 + 짧고 날카로운 쉐이크 + 줌-아웃(펀치 날리는 반동감)
   enemy: { amp: 10, cycles: 8,  dur: 0.35, flashColor: '#FFD93D', flashPeak: 0.35, zoomFrames: [1, 0.97, 1.02, 1] },
   ko:    { amp: 22, cycles: 12, dur: 0.65, flashColor: '#FF0000', flashPeak: 0.9,  zoomFrames: [1, 1.06, 0.95, 1] },
 };
@@ -35,9 +33,19 @@ function makeShakeKeyframes(amp: number, cycles: number): number[] {
   return frames;
 }
 
-export function ScreenShake({ children }: { children: React.ReactNode }) {
+type ScreenShakeProps = {
+  children: React.ReactNode;
+  useEvents?: () => { events: BattleEvent[]; consumeEvent: (id: string) => void };
+};
+
+function useBattleEvents() {
   const events = useBattleStore((s) => s.events);
   const consumeEvent = useBattleStore((s) => s.consumeEvent);
+  return { events, consumeEvent };
+}
+
+export function ScreenShake({ children, useEvents = useBattleEvents }: ScreenShakeProps) {
+  const { events, consumeEvent } = useEvents();
 
   const shakeControls = useAnimationControls();
   const zoomControls = useAnimationControls();

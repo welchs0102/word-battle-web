@@ -6,19 +6,19 @@
 // 클래스의 모양과 메서드 시그니처는 1주차와 최대한 동일하게 유지 —
 // rules.ts / game.ts가 그대로 재사용되도록 하기 위함.
 
-import { getAcceptableHeads } from './rules';
+import { getAcceptableHeads, decompose, CHOSUNG_LIST } from './rules';
 
 export class Dictionary {
   readonly wordSet: Set<string>;
   readonly startsWithCount: Map<string, number>;
-  // 봇 AI가 "이 글자들로 시작하는 단어들"을 빠르게 훑어야 해서 역방향 인덱스를 추가로 둔다.
-  // 메모리는 추가로 들지만(단어 레퍼런스만 들고 있으니 수MB 수준), 매번 wordSet 전체를 스캔하는 것보단 압도적으로 빠름.
   readonly wordsByHead: Map<string, string[]>;
+  readonly wordsByChosungPair: Map<string, string[]>;
 
   constructor(text: string) {
     this.wordSet = new Set<string>();
     this.startsWithCount = new Map<string, number>();
     this.wordsByHead = new Map<string, string[]>();
+    this.wordsByChosungPair = new Map<string, string[]>();
 
     for (const line of text.split(/\r?\n/)) {
       const word = line.trim();
@@ -33,6 +33,20 @@ export class Dictionary {
         this.wordsByHead.set(head, bucket);
       }
       bucket.push(word);
+
+      if (word.length === 2) {
+        const j0 = decompose(word[0]);
+        const j1 = decompose(word[1]);
+        if (j0 && j1) {
+          const key = CHOSUNG_LIST[j0.cho] + CHOSUNG_LIST[j1.cho];
+          let pairBucket = this.wordsByChosungPair.get(key);
+          if (!pairBucket) {
+            pairBucket = [];
+            this.wordsByChosungPair.set(key, pairBucket);
+          }
+          pairBucket.push(word);
+        }
+      }
     }
   }
 
@@ -58,6 +72,14 @@ export class Dictionary {
       if (bucket) result.push(...bucket);
     }
     return result;
+  }
+
+  getChosungPairWords(cho1: string, cho2: string): string[] {
+    return this.wordsByChosungPair.get(cho1 + cho2) ?? [];
+  }
+
+  countChosungPairWords(cho1: string, cho2: string): number {
+    return this.wordsByChosungPair.get(cho1 + cho2)?.length ?? 0;
   }
 }
 

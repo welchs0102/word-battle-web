@@ -21,6 +21,7 @@ import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import { useBattleStore, type BattleEvent } from '@/lib/store/battleStore';
 import { HitEffect, type HitVariant } from './HitEffect';
 import { MissEffect } from './MissEffect';
+import { getEffectAnchorY } from '@/lib/effectAnchor';
 
 type Variant = HitVariant;
 
@@ -51,9 +52,18 @@ const TRAIL_COLOR: Record<Variant, string> = {
   incoming: '#FF4B4B',
 };
 
-export function WordStrike() {
+type WordStrikeProps = {
+  useEvents?: () => { events: BattleEvent[]; consumeEvent: (id: string) => void };
+};
+
+function useBattleEvents() {
   const events = useBattleStore((s) => s.events);
   const consumeEvent = useBattleStore((s) => s.consumeEvent);
+  return { events, consumeEvent };
+}
+
+export function WordStrike({ useEvents = useBattleEvents }: WordStrikeProps = {}) {
+  const { events, consumeEvent } = useEvents();
 
   const [playing, setPlaying] = useState<PlayingState | null>(null);
   const processingRef = useRef(false);
@@ -121,44 +131,50 @@ export function WordStrike() {
   }
 
   const hitAlignX = playing?.kind === 'submit' && playing.target === 1 ? '-30%' : '30%';
+  const [anchorY, setAnchorY] = useState(0);
+
+  useEffect(() => {
+    if (playing && !anchorY) {
+      setAnchorY(getEffectAnchorY());
+    }
+    if (!playing) setAnchorY(0);
+  }, [playing, anchorY]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center">
-      <AnimatePresence>
-        {playing?.kind === 'submit' && playing.phase !== 'hit' && (
-          <motion.div
-            key={`strike-${playing.variant}`}
-            className="absolute flex items-center"
-            initial={{ scale: 0, rotate: 0, x: 0, y: 0 }}
-            animate={wordControls}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-          >
-            {/*
-              트레일: fly 페이즈일 때만 "뒤쪽(진행 반대 방향)"에 가로 스트릭 몇 개.
-              발사 방향 뒤에 붙여 잔상처럼 보이게 한다.
-            */}
-            {playing.phase === 'fly' && (
-              <MotionTrail variant={playing.variant} direction={playing.target === 1 ? -1 : 1} />
-            )}
-            <div
-              className="relative font-display text-8xl sm:text-9xl px-8 py-3"
-              style={WORD_STYLE[playing.variant]}
+    <div className="pointer-events-none fixed inset-0 z-40">
+      <div className="absolute left-0 right-0 flex items-center justify-center" style={{ top: anchorY || '50%' }}>
+        <AnimatePresence>
+          {playing?.kind === 'submit' && playing.phase !== 'hit' && (
+            <motion.div
+              key={`strike-${playing.variant}`}
+              className="absolute flex items-center"
+              initial={{ scale: 0, rotate: 0, x: 0, y: 0 }}
+              animate={wordControls}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
             >
-              {playing.word}
-            </div>
-          </motion.div>
+              {playing.phase === 'fly' && (
+                <MotionTrail variant={playing.variant} direction={playing.target === 1 ? -1 : 1} />
+              )}
+              <div
+                className="relative font-display text-6xl sm:text-9xl px-6 py-2 sm:px-8 sm:py-3"
+                style={WORD_STYLE[playing.variant]}
+              >
+                {playing.word}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {playing?.kind === 'submit' && playing.phase === 'hit' && (
+          <div className="absolute" style={{ transform: `translateX(${hitAlignX})` }}>
+            <HitEffect show variant={playing.variant} onDone={finishSubmitHit} />
+          </div>
         )}
-      </AnimatePresence>
 
-      {playing?.kind === 'submit' && playing.phase === 'hit' && (
-        <div className="absolute" style={{ transform: `translateX(${hitAlignX})` }}>
-          <HitEffect show variant={playing.variant} onDone={finishSubmitHit} />
-        </div>
-      )}
-
-      {playing?.kind === 'miss' && (
-        <MissEffect show word={playing.word} reason={playing.reason} onDone={finishMiss} />
-      )}
+        {playing?.kind === 'miss' && (
+          <MissEffect show word={playing.word} reason={playing.reason} onDone={finishMiss} />
+        )}
+      </div>
     </div>
   );
 }

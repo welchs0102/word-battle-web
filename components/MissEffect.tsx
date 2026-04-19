@@ -45,7 +45,7 @@ export function MissEffect({ show, word, reason, onDone }: Props) {
                 color: ['#000', '#000', '#FF4B4B', '#FF4B4B', '#FF4B4B'],
               }}
               transition={{ duration: 0.6, times: [0, 0.2, 0.35, 0.6, 1] }}
-              className="font-display text-7xl sm:text-8xl px-6 py-2 bg-white border-4 border-black"
+              className="font-display text-5xl sm:text-8xl px-4 py-2 bg-white border-4 border-black"
               style={{ boxShadow: '6px 6px 0 0 #000' }}
             >
               {word}

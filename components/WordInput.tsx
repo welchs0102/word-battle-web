@@ -15,41 +15,57 @@ type Props = {
   disabled: boolean;
   placeholder?: string;
   onSubmit: (word: string) => void;
+  timerSlot?: React.ReactNode;
 };
 
-export function WordInput({ disabled, placeholder, onSubmit }: Props) {
+export function WordInput({ disabled, placeholder, onSubmit, timerSlot }: Props) {
   const [value, setValue] = useState('');
   const ref = useRef<HTMLInputElement>(null);
 
-  // 내 턴이 되면 자동 포커스 — 매번 마우스로 클릭할 필요 없음.
   useEffect(() => {
     if (!disabled) ref.current?.focus();
   }, [disabled]);
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Enter') return;
-    // IME 조합 중에 튀어나오는 Enter는 제출 확정이 아니라 "조합 완료" 신호.
-    if (e.nativeEvent.isComposing) return;
+  const submit = () => {
+    if (disabled) return;
     const word = value.trim();
     if (!word) return;
     onSubmit(word);
     setValue('');
   };
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    if (e.nativeEvent.isComposing) return;
+    submit();
+  };
+
   return (
-    <input
-      ref={ref}
-      type="text"
-      inputMode="text"
-      autoComplete="off"
-      spellCheck={false}
-      lang="ko"
-      disabled={disabled}
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      onKeyDown={handleKeyDown}
-      className="w-full text-xl font-display outline-none bg-transparent disabled:opacity-60"
-    />
+    <div className="flex items-center gap-2">
+      {timerSlot}
+      <input
+        ref={ref}
+        type="text"
+        inputMode="text"
+        autoComplete="off"
+        spellCheck={false}
+        enterKeyHint="send"
+        lang="ko"
+        readOnly={disabled}
+        placeholder={placeholder}
+        value={disabled ? '' : value}
+        onChange={(e) => { if (!disabled) setValue(e.target.value); }}
+        onKeyDown={handleKeyDown}
+        className={`flex-1 min-w-0 text-xl font-display outline-none bg-transparent ${disabled ? 'opacity-60' : ''}`}
+      />
+      <button
+        type="button"
+        onClick={submit}
+        disabled={disabled || !value.trim()}
+        className="shrink-0 wb-btn bg-wb-blue text-white px-3 py-1.5 text-sm font-display disabled:opacity-30 disabled:cursor-not-allowed"
+      >
+        전송
+      </button>
+    </div>
   );
 }
