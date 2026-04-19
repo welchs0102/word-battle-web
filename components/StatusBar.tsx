@@ -36,7 +36,7 @@ export function StatusBar({ playerName, playerHp, opponentName, opponentHp, maxH
         <span className="opacity-50 text-[10px] sm:text-xs">{opponentName}</span>
         <Hearts hp={opponentHp} maxHp={maxHp} />
       </div>
-      <div className="shrink-0 flex flex-col items-center gap-0.5">
+      <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
         {timerSlot}
         {centerSlot}
       </div>

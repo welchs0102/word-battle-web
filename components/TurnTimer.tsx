@@ -29,7 +29,7 @@ export function TurnTimer({ seconds, active, onTimeout }: Props) {
     <motion.span
       animate={isUrgent ? { x: [0, -2, 2, -2, 2, 0] } : { x: 0 }}
       transition={isUrgent ? { duration: 0.3, repeat: Infinity } : { duration: 0.15 }}
-      className="font-display text-sm sm:text-lg border-2 border-black px-1.5 sm:px-2 py-0.5 leading-tight tabular-nums"
+      className="font-display text-lg sm:text-2xl border-2 border-black px-2 sm:px-3 py-0.5 leading-tight tabular-nums"
       style={{
         background: isCritical ? '#FF4B4B' : '#A78BFA',
         color: '#fff',

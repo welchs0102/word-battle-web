@@ -151,7 +151,7 @@ export default function OnlinePage() {
   const centerHint = nextHeads ? (
     <div className="flex gap-1">
       {nextHeads.map((h) => (
-        <span key={h} className="font-display text-lg border-2 border-black bg-wb-yellow px-2 py-0.5" style={{ boxShadow: '2px 2px 0 0 #000' }}>
+        <span key={h} className="font-display text-lg sm:text-2xl border-2 border-black bg-wb-yellow px-2 sm:px-3 py-0.5" style={{ boxShadow: '2px 2px 0 0 #000' }}>
           {h}
         </span>
       ))}
