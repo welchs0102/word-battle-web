@@ -7,20 +7,22 @@ type Props = {
   disabled: boolean;
   placeholder?: string;
   onSubmit: (word: string) => void;
-  timerSlot?: React.ReactNode;
   showCoachMark?: boolean;
 };
 
-export function WordInput({ disabled, placeholder, onSubmit, timerSlot, showCoachMark }: Props) {
+export function WordInput({ disabled, placeholder, onSubmit, showCoachMark }: Props) {
   const [value, setValue] = useState('');
-  const [interacted, setInteracted] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!disabled) {
-      ref.current?.focus();
-      setTimeout(() => ref.current?.focus(), 100);
+      setTimeout(() => ref.current?.focus(), 150);
     }
+  }, [disabled]);
+
+  useEffect(() => {
+    if (disabled) setDismissed(false);
   }, [disabled]);
 
   const submit = () => {
@@ -37,28 +39,29 @@ export function WordInput({ disabled, placeholder, onSubmit, timerSlot, showCoac
     submit();
   };
 
-  const handleFocus = () => setInteracted(true);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return;
+    setValue(e.target.value);
+    if (!dismissed) setDismissed(true);
+  };
 
-  const showArrow = showCoachMark && !disabled && !interacted && !value;
+  const showArrow = !!showCoachMark && !disabled && !dismissed && !value;
 
   return (
     <div className="relative flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-      {timerSlot}
       <input
         ref={ref}
         type="text"
         inputMode="text"
         autoComplete="off"
-        autoFocus={!disabled}
         spellCheck={false}
         enterKeyHint="send"
         lang="ko"
         readOnly={disabled}
         placeholder={placeholder}
         value={disabled ? '' : value}
-        onChange={(e) => { if (!disabled) setValue(e.target.value); }}
+        onChange={handleChange}
         onKeyDown={handleKeyDown}
-        onFocus={handleFocus}
         className={`flex-1 min-w-0 text-lg sm:text-xl font-display outline-none bg-transparent ${disabled ? 'opacity-60' : ''}`}
       />
       <button
@@ -75,16 +78,16 @@ export function WordInput({ disabled, placeholder, onSubmit, timerSlot, showCoac
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute -bottom-8 sm:-bottom-10 left-4 sm:left-8 flex items-center gap-1 pointer-events-none"
+            className="absolute -bottom-7 sm:-bottom-9 left-0 sm:left-2 flex items-center gap-1 pointer-events-none z-10"
           >
             <motion.span
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 0.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="text-xl sm:text-2xl"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 0.7, repeat: Infinity, ease: 'easeInOut' }}
+              className="text-lg sm:text-xl"
             >
               ☝️
             </motion.span>
-            <span className="font-display text-xs sm:text-sm font-bold opacity-70">여기에 단어를 입력!</span>
+            <span className="font-display text-[11px] sm:text-sm font-bold opacity-80">여기에 단어를 입력!</span>
           </motion.div>
         )}
       </AnimatePresence>

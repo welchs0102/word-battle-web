@@ -26,19 +26,17 @@ export function TurnTimer({ seconds, active, onTimeout }: Props) {
   const isUrgent = left <= 3 && left > 0;
 
   return (
-    <motion.div
+    <motion.span
       animate={isUrgent ? { x: [0, -2, 2, -2, 2, 0] } : { x: 0 }}
       transition={isUrgent ? { duration: 0.3, repeat: Infinity } : { duration: 0.15 }}
-      className="shrink-0 font-display border-3 border-black text-center text-2xl sm:text-3xl"
+      className="font-display text-sm sm:text-lg border-2 border-black px-1.5 sm:px-2 py-0.5 leading-tight tabular-nums"
       style={{
-        background: isCritical ? '#FF4B4B' : '#FFD93D',
-        color: isCritical ? '#fff' : '#000',
-        padding: '0.2rem 0.6rem',
-        minWidth: '2.8rem',
-        boxShadow: '3px 3px 0 0 #000',
+        background: isCritical ? '#FF4B4B' : '#A78BFA',
+        color: '#fff',
+        boxShadow: '2px 2px 0 0 #000',
       }}
     >
       {Math.max(0, left)}
-    </motion.div>
+    </motion.span>
   );
 }

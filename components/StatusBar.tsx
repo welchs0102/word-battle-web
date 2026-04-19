@@ -9,6 +9,7 @@ type Props = {
   opponentHp: number;
   maxHp: number;
   centerSlot?: React.ReactNode;
+  timerSlot?: React.ReactNode;
 };
 
 function Hearts({ hp, maxHp }: { hp: number; maxHp: number }) {
@@ -28,14 +29,17 @@ function Hearts({ hp, maxHp }: { hp: number; maxHp: number }) {
   );
 }
 
-export function StatusBar({ playerName, playerHp, opponentName, opponentHp, maxHp, centerSlot }: Props) {
+export function StatusBar({ playerName, playerHp, opponentName, opponentHp, maxHp, centerSlot, timerSlot }: Props) {
   return (
-    <div className="flex items-center justify-between px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm font-bold">
+    <div className="flex items-center justify-between px-2 sm:px-4 py-1 sm:py-2 font-bold">
       <div className="flex flex-col items-start gap-0.5">
         <span className="opacity-50 text-[10px] sm:text-xs">{opponentName}</span>
         <Hearts hp={opponentHp} maxHp={maxHp} />
       </div>
-      {centerSlot && <div className="shrink-0">{centerSlot}</div>}
+      <div className="shrink-0 flex flex-col items-center gap-0.5">
+        {timerSlot}
+        {centerSlot}
+      </div>
       <div className="flex flex-col items-end gap-0.5">
         <span className="opacity-50 text-[10px] sm:text-xs">{playerName}</span>
         <Hearts hp={playerHp} maxHp={maxHp} />

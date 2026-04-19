@@ -115,12 +115,6 @@ export default function ChosungBattlePage() {
       <main className="flex flex-col h-[45dvh] sm:h-dvh max-w-2xl mx-auto w-full px-2 sm:px-4">
         <section className="shrink-0 pt-2 pb-1">
           <div className="flex items-center gap-1.5 sm:gap-2 bg-white border-2 border-black px-2 py-1 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
-            <TurnTimer
-              key={turnSeq}
-              seconds={TURN_SECONDS}
-              active={status === 'playing'}
-              onTimeout={handleTimeout}
-            />
             <WordInput
               disabled={!myTurn}
               placeholder={myTurn ? `"${cho1}${cho2}" 입력` : '상대 차례…'}
@@ -137,6 +131,14 @@ export default function ChosungBattlePage() {
           opponentHp={p1.hp}
           maxHp={p0.maxHp}
           centerSlot={centerHint}
+          timerSlot={
+            <TurnTimer
+              key={turnSeq}
+              seconds={TURN_SECONDS}
+              active={status === 'playing'}
+              onTimeout={handleTimeout}
+            />
+          }
         />
 
         <BattleArena

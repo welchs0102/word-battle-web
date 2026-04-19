@@ -24,8 +24,12 @@ export function BattleArena({ wordLog, playerName, opponentName, centerSlot }: P
   }, []);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 justify-center py-1">
-      <div ref={centerRef} className="flex items-center justify-between px-3 sm:px-6 gap-2">
+    <div className="flex flex-col flex-1 min-h-0 justify-center px-1 sm:px-2 py-1">
+      <div
+        ref={centerRef}
+        className="flex items-center justify-between px-3 sm:px-6 gap-2 bg-white border-2 border-black py-4 sm:py-8"
+        style={{ boxShadow: '3px 3px 0 0 #000' }}
+      >
         {/* 상대 단어 (왼쪽) */}
         <div className="flex-1 min-w-0">
           <AnimatePresence mode="popLayout">
