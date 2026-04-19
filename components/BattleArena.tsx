@@ -38,15 +38,15 @@ export function BattleArena({ wordLog, playerName, opponentName, showCoachMark, 
         style={{ boxShadow: '3px 3px 0 0 #000' }}
       >
         {empty && showCoachMark ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10 gap-2">
+          <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10 gap-3">
             <motion.div
-              animate={{ y: [0, -8, 0] }}
+              animate={{ y: [0, -10, 0] }}
               transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
-              className="text-3xl sm:text-4xl"
+              className="text-4xl sm:text-5xl"
             >
               👆
             </motion.div>
-            <span className="font-display text-sm sm:text-lg font-bold opacity-60">
+            <span className="font-display text-base sm:text-xl font-bold text-black">
               상단에 단어를 입력하세요!
             </span>
           </div>
