@@ -47,7 +47,7 @@ export function WordInput({ disabled, placeholder, onSubmit }: Props) {
         value={disabled ? '' : value}
         onChange={(e) => { if (!disabled) setValue(e.target.value); }}
         onKeyDown={handleKeyDown}
-        className={`flex-1 min-w-0 text-lg sm:text-xl font-display outline-none bg-transparent ${disabled ? 'opacity-60' : ''}`}
+        className={`flex-1 min-w-0 text-xl sm:text-2xl font-display outline-none bg-transparent ${disabled ? 'opacity-60' : ''}`}
       />
       <button
         type="button"

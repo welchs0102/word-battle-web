@@ -26,9 +26,9 @@ export function BattleArena({ wordLog, playerName, opponentName, showCoachMark, 
   }, []);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 justify-center px-1 sm:px-2 py-1">
+    <div className="flex flex-col flex-1 min-h-0 justify-center px-1 sm:px-2">
       {label && (
-        <div className="text-[10px] sm:text-xs font-bold opacity-40 px-1 mb-1 tracking-wider uppercase">
+        <div className="text-[10px] sm:text-xs font-bold opacity-40 px-1 mb-0.5 tracking-wider uppercase">
           {label}
         </div>
       )}
