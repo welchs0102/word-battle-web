@@ -32,7 +32,7 @@ export function WordInput({ disabled, placeholder, onSubmit, timerSlot }: Props)
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
       {timerSlot}
       <input
         ref={ref}
@@ -53,7 +53,7 @@ export function WordInput({ disabled, placeholder, onSubmit, timerSlot }: Props)
         type="button"
         onClick={submit}
         disabled={disabled || !value.trim()}
-        className="shrink-0 wb-btn bg-wb-blue text-white px-3 py-1 sm:px-4 sm:py-1.5 text-sm sm:text-base font-display disabled:opacity-30 disabled:cursor-not-allowed"
+        className="shrink-0 bg-[var(--wb-blue)] text-white px-2.5 py-1 sm:px-4 sm:py-1.5 text-sm sm:text-base font-display font-bold border-2 border-black disabled:opacity-30 disabled:cursor-not-allowed"
       >
         전송
       </button>

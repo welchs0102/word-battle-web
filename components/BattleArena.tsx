@@ -24,62 +24,56 @@ export function BattleArena({ wordLog, playerName, opponentName, centerSlot }: P
   }, []);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 justify-between py-1">
-      {/* 상대 단어 */}
-      <div className="flex-1 flex items-end justify-start px-2 min-h-0">
-        <AnimatePresence mode="popLayout">
-          {lastOpponent ? (
-            <motion.div
-              key={lastOpponent.word}
-              initial={{ opacity: 0, y: -20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-              className="flex flex-col items-start"
-            >
-              <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{opponentName}</span>
-              <WordBubble word={lastOpponent.word} isPlayer={false} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="empty-opponent"
-              className="text-sm opacity-30 font-display px-2 pb-1"
-            >
-              {opponentName} 차례를 기다리는 중…
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+    <div className="flex flex-col flex-1 min-h-0 justify-center py-1">
+      <div ref={centerRef} className="flex items-center justify-between px-3 sm:px-6 gap-2">
+        {/* 상대 단어 (왼쪽) */}
+        <div className="flex-1 min-w-0">
+          <AnimatePresence mode="popLayout">
+            {lastOpponent ? (
+              <motion.div
+                key={lastOpponent.word}
+                initial={{ opacity: 0, x: -20, scale: 0.9 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+                className="flex flex-col items-start"
+              >
+                <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{opponentName}</span>
+                <WordBubble word={lastOpponent.word} isPlayer={false} />
+              </motion.div>
+            ) : (
+              <motion.div key="empty-opponent" className="text-xs sm:text-sm opacity-30 font-display px-1">
+                ...
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-      {/* 중앙 힌트 / 이펙트 앵커 */}
-      <div ref={centerRef} className="shrink-0 flex items-center justify-center py-2">
-        {centerSlot}
-      </div>
+        {/* 중앙 힌트 */}
+        {centerSlot && <div className="shrink-0">{centerSlot}</div>}
 
-      {/* 내 단어 */}
-      <div className="flex-1 flex items-start justify-end px-2 min-h-0">
-        <AnimatePresence mode="popLayout">
-          {lastPlayer ? (
-            <motion.div
-              key={lastPlayer.word}
-              initial={{ opacity: 0, y: 20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-              className="flex flex-col items-end"
-            >
-              <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{playerName}</span>
-              <WordBubble word={lastPlayer.word} isPlayer={true} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="empty-player"
-              className="text-sm opacity-30 font-display px-2 pt-1 text-right"
-            >
-              단어를 입력하세요
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* 내 단어 (오른쪽) */}
+        <div className="flex-1 min-w-0">
+          <AnimatePresence mode="popLayout">
+            {lastPlayer ? (
+              <motion.div
+                key={lastPlayer.word}
+                initial={{ opacity: 0, x: 20, scale: 0.9 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+                className="flex flex-col items-end"
+              >
+                <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{playerName}</span>
+                <WordBubble word={lastPlayer.word} isPlayer={true} />
+              </motion.div>
+            ) : (
+              <motion.div key="empty-player" className="text-xs sm:text-sm opacity-30 font-display px-1 text-right">
+                ...
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

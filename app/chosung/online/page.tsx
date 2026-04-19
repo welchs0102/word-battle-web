@@ -6,7 +6,7 @@ import { useChosungOnlineStore } from '@/lib/store/chosungOnlineStore';
 import { TurnTimer } from '@/components/TurnTimer';
 import { WordInput } from '@/components/WordInput';
 import { BattleArena } from '@/components/BattleArena';
-import { SingleHP } from '@/components/SingleHP';
+import { StatusBar } from '@/components/StatusBar';
 import { KOScreen } from '@/components/KOScreen';
 import { ChosungPicker } from '@/components/ChosungPicker';
 import { ChosungDisplay } from '@/components/ChosungDisplay';
@@ -189,9 +189,9 @@ export default function ChosungOnlinePage() {
 
   return (
     <ScreenShakeOnline>
-      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2 sm:px-4">
+      <main className="flex flex-col h-[45dvh] sm:h-[70dvh] max-w-2xl mx-auto w-full px-2 sm:px-4">
         <section className="shrink-0 pt-2 pb-1">
-          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-white border-2 border-black px-2 py-1 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
             <TurnTimer
               key={stateSeq}
               seconds={timerLeft}
@@ -206,16 +206,19 @@ export default function ChosungOnlinePage() {
           </div>
         </section>
 
-        <SingleHP name={opponent.name} hp={opponent.hp} maxHp={opponent.maxHp} align="left" />
+        <StatusBar
+          playerName={me.name}
+          playerHp={me.hp}
+          opponentName={opponent.name}
+          opponentHp={opponent.hp}
+          centerSlot={centerHint}
+        />
 
         <BattleArena
           wordLog={remappedLog}
           playerName={me.name}
           opponentName={opponent.name}
-          centerSlot={centerHint}
         />
-
-        <SingleHP name={me.name} hp={me.hp} maxHp={me.maxHp} align="right" />
 
         <WordStrikeOnline myIndex={myIndex!} />
 

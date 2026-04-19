@@ -8,7 +8,7 @@ import { WordStrike } from '@/components/WordStrike';
 import { TurnTimer } from '@/components/TurnTimer';
 import { WordInput } from '@/components/WordInput';
 import { BattleArena } from '@/components/BattleArena';
-import { SingleHP } from '@/components/SingleHP';
+import { StatusBar } from '@/components/StatusBar';
 import { KOScreen } from '@/components/KOScreen';
 import { ChosungPicker } from '@/components/ChosungPicker';
 import { ChosungDisplay } from '@/components/ChosungDisplay';
@@ -112,9 +112,9 @@ export default function ChosungBattlePage() {
 
   return (
     <ScreenShake useEvents={useChosungEvents}>
-      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2 sm:px-4">
+      <main className="flex flex-col h-[45dvh] sm:h-[70dvh] max-w-2xl mx-auto w-full px-2 sm:px-4">
         <section className="shrink-0 pt-2 pb-1">
-          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-white border-2 border-black px-2 py-1 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
             <TurnTimer
               key={turnSeq}
               seconds={TURN_SECONDS}
@@ -129,16 +129,19 @@ export default function ChosungBattlePage() {
           </div>
         </section>
 
-        <SingleHP name={p1.name} hp={p1.hp} maxHp={p1.maxHp} align="left" />
+        <StatusBar
+          playerName={p0.name}
+          playerHp={p0.hp}
+          opponentName={p1.name}
+          opponentHp={p1.hp}
+          centerSlot={centerHint}
+        />
 
         <BattleArena
           wordLog={wordLog}
           playerName={p0.name}
           opponentName={p1.name}
-          centerSlot={centerHint}
         />
-
-        <SingleHP name={p0.name} hp={p0.hp} maxHp={p0.maxHp} align="right" />
 
         <WordStrike useEvents={useChosungEvents} />
 
