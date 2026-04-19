@@ -136,14 +136,14 @@ export default function ChosungBattlePage() {
           opponentHp={p1.hp}
           maxHp={p0.maxHp}
           centerSlot={centerHint}
-          timerSlot={
+          timerSlot={wordLog.length > 0 ? (
             <TurnTimer
               key={turnSeq}
               seconds={TURN_SECONDS}
               active={status === 'playing'}
               onTimeout={handleTimeout}
             />
-          }
+          ) : undefined}
         />
 
         <BattleArena

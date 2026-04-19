@@ -213,14 +213,14 @@ export default function ChosungOnlinePage() {
           opponentHp={opponent.hp}
           maxHp={me.maxHp}
           centerSlot={centerHint}
-          timerSlot={
+          timerSlot={wordLog.length > 0 ? (
             <TurnTimer
               key={stateSeq}
               seconds={timerLeft}
               active={status === 'playing'}
               onTimeout={() => {}}
             />
-          }
+          ) : undefined}
         />
 
         <BattleArena
