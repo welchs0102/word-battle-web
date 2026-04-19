@@ -12,9 +12,9 @@ export function SingleHP({ name, hp, maxHp, align }: Props) {
   const isRight = align === 'right';
 
   return (
-    <div className="flex items-center gap-1.5 px-1 py-1 text-[11px] font-bold">
+    <div className="flex items-center gap-1.5 sm:gap-2 px-1 py-1 sm:py-1.5 text-xs sm:text-sm font-bold">
       {!isRight && <span className="shrink-0">{name}</span>}
-      <div className="flex-1 h-2.5 bg-gray-200 border-2 border-black overflow-hidden">
+      <div className="flex-1 h-3 sm:h-4 bg-gray-200 border-2 border-black overflow-hidden">
         <div
           className="h-full transition-all duration-300"
           style={{
@@ -24,7 +24,7 @@ export function SingleHP({ name, hp, maxHp, align }: Props) {
           }}
         />
       </div>
-      <span className="shrink-0 tabular-nums text-xs">{hp}</span>
+      <span className="shrink-0 tabular-nums">{hp}</span>
       {isRight && <span className="shrink-0">{name}</span>}
     </div>
   );

@@ -37,7 +37,7 @@ export function BattleArena({ wordLog, playerName, opponentName, centerSlot }: P
               transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               className="flex flex-col items-start"
             >
-              <span className="text-[10px] font-bold opacity-50 px-1 mb-0.5">{opponentName}</span>
+              <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{opponentName}</span>
               <WordBubble word={lastOpponent.word} isPlayer={false} />
             </motion.div>
           ) : (
@@ -68,7 +68,7 @@ export function BattleArena({ wordLog, playerName, opponentName, centerSlot }: P
               transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               className="flex flex-col items-end"
             >
-              <span className="text-[10px] font-bold opacity-50 px-1 mb-0.5">{playerName}</span>
+              <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{playerName}</span>
               <WordBubble word={lastPlayer.word} isPlayer={true} />
             </motion.div>
           ) : (
@@ -91,7 +91,7 @@ function WordBubble({ word, isPlayer }: { word: string; isPlayer: boolean }) {
       href={`https://ko.dict.naver.com/#/search?query=${encodeURIComponent(word)}`}
       target="_blank"
       rel="noopener noreferrer"
-      className={`font-display text-3xl sm:text-4xl border-3 border-black px-4 py-1.5 inline-block transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
+      className={`font-display text-3xl sm:text-5xl border-3 border-black px-4 py-1.5 sm:px-6 sm:py-2.5 inline-block transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
         isPlayer ? 'bg-wb-yellow text-black' : 'bg-black text-white'
       }`}
       style={{ boxShadow: '4px 4px 0 0 #000', wordBreak: 'break-all' }}

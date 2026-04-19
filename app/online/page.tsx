@@ -162,20 +162,9 @@ export default function OnlinePage() {
 
   return (
     <ScreenShakeOnline>
-      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2">
-        <SingleHP name={opponent.name} hp={opponent.hp} maxHp={opponent.maxHp} align="left" />
-
-        <BattleArena
-          wordLog={remappedLog}
-          playerName={me.name}
-          opponentName={opponent.name}
-          centerSlot={centerHint}
-        />
-
-        <SingleHP name={me.name} hp={me.hp} maxHp={me.maxHp} align="right" />
-
-        <section className="shrink-0 pb-1">
-          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5" style={{ boxShadow: '3px 3px 0 0 #000' }}>
+      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2 sm:px-4">
+        <section className="shrink-0 pt-2 pb-1">
+          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
             <TurnTimer
               key={stateSeq}
               seconds={timerLeft}
@@ -189,6 +178,17 @@ export default function OnlinePage() {
             />
           </div>
         </section>
+
+        <SingleHP name={opponent.name} hp={opponent.hp} maxHp={opponent.maxHp} align="left" />
+
+        <BattleArena
+          wordLog={remappedLog}
+          playerName={me.name}
+          opponentName={opponent.name}
+          centerSlot={centerHint}
+        />
+
+        <SingleHP name={me.name} hp={me.hp} maxHp={me.maxHp} align="right" />
 
         <WordStrikeOnline myIndex={myIndex!} />
 

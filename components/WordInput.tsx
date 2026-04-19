@@ -47,13 +47,13 @@ export function WordInput({ disabled, placeholder, onSubmit, timerSlot }: Props)
         value={disabled ? '' : value}
         onChange={(e) => { if (!disabled) setValue(e.target.value); }}
         onKeyDown={handleKeyDown}
-        className={`flex-1 min-w-0 text-lg font-display outline-none bg-transparent ${disabled ? 'opacity-60' : ''}`}
+        className={`flex-1 min-w-0 text-lg sm:text-xl font-display outline-none bg-transparent ${disabled ? 'opacity-60' : ''}`}
       />
       <button
         type="button"
         onClick={submit}
         disabled={disabled || !value.trim()}
-        className="shrink-0 wb-btn bg-wb-blue text-white px-3 py-1 text-sm font-display disabled:opacity-30 disabled:cursor-not-allowed"
+        className="shrink-0 wb-btn bg-wb-blue text-white px-3 py-1 sm:px-4 sm:py-1.5 text-sm sm:text-base font-display disabled:opacity-30 disabled:cursor-not-allowed"
       >
         전송
       </button>

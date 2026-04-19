@@ -29,11 +29,10 @@ export function TurnTimer({ seconds, active, onTimeout }: Props) {
     <motion.div
       animate={isUrgent ? { x: [0, -2, 2, -2, 2, 0] } : { x: 0 }}
       transition={isUrgent ? { duration: 0.3, repeat: Infinity } : { duration: 0.15 }}
-      className="shrink-0 font-display border-3 border-black text-center"
+      className="shrink-0 font-display border-3 border-black text-center text-2xl sm:text-3xl"
       style={{
         background: isCritical ? '#FF4B4B' : '#FFD93D',
         color: isCritical ? '#fff' : '#000',
-        fontSize: '1.5rem',
         padding: '0.2rem 0.6rem',
         minWidth: '2.8rem',
         boxShadow: '3px 3px 0 0 #000',
