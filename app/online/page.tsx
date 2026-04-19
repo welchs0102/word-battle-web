@@ -1,18 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useOnlineStore } from '@/lib/store/onlineStore';
-import { ScreenShake } from '@/components/ScreenShake';
-import { WordStrike } from '@/components/WordStrike';
 import { TurnTimer } from '@/components/TurnTimer';
 import { WordInput } from '@/components/WordInput';
-import { ChatLog } from '@/components/ChatLog';
+import { BattleArena } from '@/components/BattleArena';
+import { SingleHP } from '@/components/SingleHP';
 import { KOScreen } from '@/components/KOScreen';
 import { Logo } from '@/components/Logo';
-import { MiniHP } from '@/components/MiniHP';
 import { getAcceptableHeads } from '@/lib/engine/rules';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
+import type { BattleEvent } from '@/lib/store/battleStore';
+import { HitEffect, type HitVariant } from '@/components/HitEffect';
+import { MissEffect } from '@/components/MissEffect';
+import { getEffectAnchorY } from '@/lib/effectAnchor';
 
 const PARTY_HOST = process.env.NEXT_PUBLIC_PARTY_HOST ?? 'localhost:1999';
 
@@ -55,7 +57,6 @@ export default function OnlinePage() {
     router.push('/');
   };
 
-  // ── 로비 화면 ──────────────────────────────────────────
   if (status === 'idle' || status === 'connecting' || status === 'waiting' || status === 'error' || status === 'opponent-left') {
     return (
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-6 gap-6 overflow-y-auto">
@@ -99,20 +100,17 @@ export default function OnlinePage() {
               className="wb-card bg-white px-4 py-3 font-display text-xl outline-none text-center"
               maxLength={10}
             />
-
             <button
               onClick={() => createRoom(name || '익명', PARTY_HOST)}
               className="wb-btn bg-wb-blue text-white text-2xl py-4"
             >
               방 만들기
             </button>
-
             <div className="flex items-center gap-2 opacity-40">
               <div className="flex-1 h-px bg-black" />
               <span className="text-xs font-bold">또는</span>
               <div className="flex-1 h-px bg-black" />
             </div>
-
             <div className="flex gap-2">
               <input
                 type="text"
@@ -130,7 +128,6 @@ export default function OnlinePage() {
                 참여
               </button>
             </div>
-
             <button onClick={handleBack} className="wb-btn bg-white px-4 py-2 text-sm mt-2">
               돌아가기
             </button>
@@ -140,60 +137,55 @@ export default function OnlinePage() {
     );
   }
 
-  // ── 대전 화면 ──────────────────────────────────────────
   const myTurn = currentTurn === myIndex && status === 'playing';
-
-  // 내 시점에서 왼쪽=상대, 오른쪽=나
   const opponentIdx = myIndex === 0 ? 1 : 0;
   const me = players[myIndex!];
   const opponent = players[opponentIdx];
-
   const nextHeads = prevWord ? getAcceptableHeads(prevWord.slice(-1)) : null;
 
-  // WordStrike/ScreenShake는 봇 스토어를 구독하므로 온라인용 별도 처리 필요
-  // → WordStrikeOnline, ScreenShakeOnline 컴포넌트로 분리하거나
-  //   공유 이벤트 소스를 만들어야 하지만, 우선 온라인 스토어의 events를 사용
+  const remappedLog = wordLog.map((e) => ({
+    ...e,
+    speaker: (e.speaker === myIndex ? 0 : 1) as 0 | 1,
+  }));
+
+  const centerHint = nextHeads ? (
+    <div className="flex gap-1">
+      {nextHeads.map((h) => (
+        <span key={h} className="font-display text-lg border-2 border-black bg-wb-yellow px-2 py-0.5" style={{ boxShadow: '2px 2px 0 0 #000' }}>
+          {h}
+        </span>
+      ))}
+    </div>
+  ) : (
+    <span className="text-xs opacity-40 font-bold">자유</span>
+  );
 
   return (
     <ScreenShakeOnline>
-      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-4">
-        <div className="shrink-0 pt-2 pb-1 flex justify-center">
-          <Logo size="sm" />
-        </div>
+      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2">
+        <SingleHP name={opponent.name} hp={opponent.hp} maxHp={opponent.maxHp} align="left" />
 
-        <div className="flex-1 min-h-0 py-2">
-          <ChatLog
-            wordLog={wordLog.map((e) => ({
-              ...e,
-              speaker: (e.speaker === myIndex ? 0 : 1) as 0 | 1,
-            }))}
-            playerName={me.name}
-            botName={opponent.name}
-          />
-        </div>
+        <BattleArena
+          wordLog={remappedLog}
+          playerName={me.name}
+          opponentName={opponent.name}
+          centerSlot={centerHint}
+        />
 
-        <section className="shrink-0 pb-3">
-          <MiniHP
-            leftName={opponent.name}
-            leftHp={opponent.hp}
-            rightName={me.name}
-            rightHp={me.hp}
-            maxHp={opponent.maxHp}
-            nextHeads={nextHeads}
-          />
-          <div className="wb-card bg-white px-3 py-2">
+        <SingleHP name={me.name} hp={me.hp} maxHp={me.maxHp} align="right" />
+
+        <section className="shrink-0 pb-1">
+          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5" style={{ boxShadow: '3px 3px 0 0 #000' }}>
+            <TurnTimer
+              key={stateSeq}
+              seconds={timerLeft}
+              active={status === 'playing'}
+              onTimeout={() => {}}
+            />
             <WordInput
               disabled={!myTurn}
-              placeholder={myTurn ? '단어를 입력하세요' : '상대 차례…'}
+              placeholder={myTurn ? '단어 입력' : '상대 차례…'}
               onSubmit={submitWord}
-              timerSlot={
-                <TurnTimer
-                  key={stateSeq}
-                  seconds={timerLeft}
-                  active={status === 'playing'}
-                  onTimeout={() => {}}
-                />
-              }
             />
           </div>
         </section>
@@ -222,10 +214,7 @@ export default function OnlinePage() {
               youWon={winner === myIndex}
               playerName={me.name}
               botName={opponent.name}
-              wordLog={wordLog.map((e) => ({
-                ...e,
-                speaker: (e.speaker === myIndex ? 0 : 1) as 0 | 1,
-              }))}
+              wordLog={remappedLog}
               onRematch={rematch}
               onChangeDifficulty={handleBack}
               onGoHome={() => { disconnect(); router.push('/'); }}
@@ -236,9 +225,6 @@ export default function OnlinePage() {
     </ScreenShakeOnline>
   );
 }
-
-// ── 온라인용 ScreenShake (onlineStore의 events를 구독) ──
-import { motion } from 'framer-motion';
 
 function ScreenShakeOnline({ children }: { children: React.ReactNode }) {
   const events = useOnlineStore((s) => s.events);
@@ -297,21 +283,13 @@ function ScreenShakeOnline({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ── 온라인용 WordStrike (onlineStore의 events를 구독) ──
-import { useRef } from 'react';
-import { useAnimationControls } from 'framer-motion';
-import { useOnlineStore as useStore } from '@/lib/store/onlineStore';
-import { HitEffect, type HitVariant } from '@/components/HitEffect';
-import { MissEffect } from '@/components/MissEffect';
-import { getEffectAnchorY } from '@/lib/effectAnchor';
-
 type PlayingState =
   | { kind: 'submit'; word: string; target: 0 | 1; variant: HitVariant; phase: 'charge' | 'hold' | 'fly' | 'hit' }
   | { kind: 'miss'; word: string; reason?: string };
 
 function WordStrikeOnline({ myIndex }: { myIndex: 0 | 1 }) {
-  const events = useStore((s) => s.events);
-  const consumeEvent = useStore((s) => s.consumeEvent);
+  const events = useOnlineStore((s) => s.events);
+  const consumeEvent = useOnlineStore((s) => s.consumeEvent);
   const [playing, setPlaying] = useState<PlayingState | null>(null);
   const processingRef = useRef(false);
   const wordControls = useAnimationControls();
@@ -385,7 +363,7 @@ function WordStrikeOnline({ myIndex }: { myIndex: 0 | 1 }) {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40">
-      <div className="absolute left-0 right-0 flex items-center justify-center" style={{ top: anchorY || '50%' }}>
+      <div className="absolute left-0 right-0 flex items-center justify-center" style={{ top: anchorY || '25%' }}>
         <AnimatePresence>
           {playing?.kind === 'submit' && playing.phase !== 'hit' && (
             <motion.div
@@ -395,7 +373,7 @@ function WordStrikeOnline({ myIndex }: { myIndex: 0 | 1 }) {
               animate={wordControls}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
             >
-              <div className="relative font-display text-6xl sm:text-9xl px-6 py-2 sm:px-8 sm:py-3" style={WORD_STYLE[playing.variant]}>
+              <div className="relative font-display text-5xl sm:text-9xl px-5 py-2 sm:px-8 sm:py-3" style={WORD_STYLE[playing.variant]}>
                 {playing.word}
               </div>
             </motion.div>

@@ -3,11 +3,10 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useChosungOnlineStore } from '@/lib/store/chosungOnlineStore';
-import { ScreenShake } from '@/components/ScreenShake';
-import { WordStrike } from '@/components/WordStrike';
 import { TurnTimer } from '@/components/TurnTimer';
 import { WordInput } from '@/components/WordInput';
-import { ChatLog } from '@/components/ChatLog';
+import { BattleArena } from '@/components/BattleArena';
+import { SingleHP } from '@/components/SingleHP';
 import { KOScreen } from '@/components/KOScreen';
 import { ChosungPicker } from '@/components/ChosungPicker';
 import { ChosungDisplay } from '@/components/ChosungDisplay';
@@ -179,61 +178,41 @@ export default function ChosungOnlinePage() {
   const me = players[myIndex!];
   const opponent = players[opponentIdx];
 
+  const remappedLog = wordLog.map((e) => ({
+    ...e,
+    speaker: (e.speaker === myIndex ? 0 : 1) as 0 | 1,
+  }));
+
+  const centerHint = (
+    <ChosungDisplay cho1={cho1} cho2={cho2} />
+  );
+
   return (
     <ScreenShakeOnline>
-      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-4">
-        <div className="shrink-0 pt-2 pb-1 flex justify-center">
-          <button onClick={handleBack} className="font-display text-xl sm:text-2xl tracking-tight" style={{ textShadow: '2px 2px 0 #000', WebkitTextStroke: '1px #000', color: '#A78BFA' }}>
-            초성 배틀
-          </button>
-        </div>
+      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2">
+        <SingleHP name={opponent.name} hp={opponent.hp} maxHp={opponent.maxHp} align="left" />
 
-        <div className="flex-1 min-h-0 py-2">
-          <ChatLog
-            wordLog={wordLog.map((e) => ({
-              ...e,
-              speaker: (e.speaker === myIndex ? 0 : 1) as 0 | 1,
-            }))}
-            playerName={me.name}
-            botName={opponent.name}
-          />
-        </div>
+        <BattleArena
+          wordLog={remappedLog}
+          playerName={me.name}
+          opponentName={opponent.name}
+          centerSlot={centerHint}
+        />
 
-        <section className="shrink-0 pb-3">
-          <div className="flex items-center gap-1.5 px-1 py-1.5 text-[11px] font-bold border-2 border-black bg-white mb-1" style={{ boxShadow: '2px 2px 0 0 #000' }}>
-            <span className="shrink-0">{opponent.name}</span>
-            <div className="flex-1 h-3 bg-gray-200 border-2 border-black overflow-hidden">
-              <div
-                className="h-full transition-all duration-300"
-                style={{ width: `${Math.max(0, (opponent.hp / opponent.maxHp) * 100)}%`, background: 'linear-gradient(to right, var(--wb-red), var(--wb-yellow))' }}
-              />
-            </div>
-            <span className="shrink-0 tabular-nums text-xs">{opponent.hp}</span>
+        <SingleHP name={me.name} hp={me.hp} maxHp={me.maxHp} align="right" />
 
-            <ChosungDisplay cho1={cho1} cho2={cho2} />
-
-            <span className="shrink-0 tabular-nums text-xs">{me.hp}</span>
-            <div className="flex-1 h-3 bg-gray-200 border-2 border-black overflow-hidden">
-              <div
-                className="h-full float-right transition-all duration-300"
-                style={{ width: `${Math.max(0, (me.hp / me.maxHp) * 100)}%`, background: 'linear-gradient(to right, var(--wb-yellow), var(--wb-red))' }}
-              />
-            </div>
-            <span className="shrink-0">{me.name}</span>
-          </div>
-          <div className="wb-card bg-white px-3 py-2">
+        <section className="shrink-0 pb-1">
+          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5" style={{ boxShadow: '3px 3px 0 0 #000' }}>
+            <TurnTimer
+              key={stateSeq}
+              seconds={timerLeft}
+              active={status === 'playing'}
+              onTimeout={() => {}}
+            />
             <WordInput
               disabled={!myTurn}
-              placeholder={myTurn ? `"${cho1}${cho2}" 단어를 입력하세요` : '상대 차례…'}
+              placeholder={myTurn ? `"${cho1}${cho2}" 입력` : '상대 차례…'}
               onSubmit={submitWord}
-              timerSlot={
-                <TurnTimer
-                  key={stateSeq}
-                  seconds={timerLeft}
-                  active={status === 'playing'}
-                  onTimeout={() => {}}
-                />
-              }
             />
           </div>
         </section>
@@ -262,10 +241,7 @@ export default function ChosungOnlinePage() {
               youWon={winner === myIndex}
               playerName={me.name}
               botName={opponent.name}
-              wordLog={wordLog.map((e) => ({
-                ...e,
-                speaker: (e.speaker === myIndex ? 0 : 1) as 0 | 1,
-              }))}
+              wordLog={remappedLog}
               onRematch={rematch}
               onChangeDifficulty={handleBack}
               onGoHome={() => { disconnect(); router.push('/'); }}
@@ -414,7 +390,7 @@ function WordStrikeOnline({ myIndex }: { myIndex: 0 | 1 }) {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40">
-      <div className="absolute left-0 right-0 flex items-center justify-center" style={{ top: anchorY || '50%' }}>
+      <div className="absolute left-0 right-0 flex items-center justify-center" style={{ top: anchorY || '25%' }}>
         <AnimatePresence>
           {playing?.kind === 'submit' && playing.phase !== 'hit' && (
             <motion.div
@@ -424,7 +400,7 @@ function WordStrikeOnline({ myIndex }: { myIndex: 0 | 1 }) {
               animate={wordControls}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
             >
-              <div className="relative font-display text-6xl sm:text-9xl px-6 py-2 sm:px-8 sm:py-3" style={WORD_STYLE[playing.variant]}>
+              <div className="relative font-display text-5xl sm:text-9xl px-5 py-2 sm:px-8 sm:py-3" style={WORD_STYLE[playing.variant]}>
                 {playing.word}
               </div>
             </motion.div>

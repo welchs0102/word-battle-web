@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useChosungBattleStore } from '@/lib/store/chosungBattleStore';
 import { ScreenShake } from '@/components/ScreenShake';
 import { WordStrike } from '@/components/WordStrike';
 import { TurnTimer } from '@/components/TurnTimer';
 import { WordInput } from '@/components/WordInput';
-import { ChatLog } from '@/components/ChatLog';
+import { BattleArena } from '@/components/BattleArena';
+import { SingleHP } from '@/components/SingleHP';
 import { KOScreen } from '@/components/KOScreen';
 import { ChosungPicker } from '@/components/ChosungPicker';
 import { ChosungDisplay } from '@/components/ChosungDisplay';
@@ -68,10 +69,6 @@ export default function ChosungBattlePage() {
     setTurnSeq((s) => s + 1);
   };
 
-  const handleChangeDifficulty = () => {
-    router.push('/chosung');
-  };
-
   const handleSubmit = (word: string) => {
     submitPlayerWord(word);
     setTurnSeq((s) => s + 1);
@@ -109,54 +106,36 @@ export default function ChosungBattlePage() {
   const [p0, p1] = players;
   const myTurn = currentTurn === 0 && status === 'playing';
 
+  const centerHint = (
+    <ChosungDisplay cho1={cho1} cho2={cho2} />
+  );
+
   return (
     <ScreenShake useEvents={useChosungEvents}>
-      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-4">
-        <div className="shrink-0 pt-2 pb-1 flex justify-center">
-          <button onClick={() => router.push('/chosung')} className="font-display text-xl sm:text-2xl tracking-tight" style={{ textShadow: '2px 2px 0 #000', WebkitTextStroke: '1px #000', color: '#A78BFA' }}>
-            초성 배틀
-          </button>
-        </div>
+      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2">
+        <SingleHP name={p1.name} hp={p1.hp} maxHp={p1.maxHp} align="left" />
 
-        <div className="flex-1 min-h-0 py-2">
-          <ChatLog wordLog={wordLog} playerName={p0.name} botName={p1.name} />
-        </div>
+        <BattleArena
+          wordLog={wordLog}
+          playerName={p0.name}
+          opponentName={p1.name}
+          centerSlot={centerHint}
+        />
 
-        <section className="shrink-0 pb-3">
-          <div className="flex items-center gap-1.5 px-1 py-1.5 text-[11px] font-bold border-2 border-black bg-white mb-1" style={{ boxShadow: '2px 2px 0 0 #000' }}>
-            <span className="shrink-0">{p1.name}</span>
-            <div className="flex-1 h-3 bg-gray-200 border-2 border-black overflow-hidden">
-              <div
-                className="h-full transition-all duration-300"
-                style={{ width: `${Math.max(0, (p1.hp / p1.maxHp) * 100)}%`, background: 'linear-gradient(to right, var(--wb-red), var(--wb-yellow))' }}
-              />
-            </div>
-            <span className="shrink-0 tabular-nums text-xs">{p1.hp}</span>
+        <SingleHP name={p0.name} hp={p0.hp} maxHp={p0.maxHp} align="right" />
 
-            <ChosungDisplay cho1={cho1} cho2={cho2} />
-
-            <span className="shrink-0 tabular-nums text-xs">{p0.hp}</span>
-            <div className="flex-1 h-3 bg-gray-200 border-2 border-black overflow-hidden">
-              <div
-                className="h-full float-right transition-all duration-300"
-                style={{ width: `${Math.max(0, (p0.hp / p0.maxHp) * 100)}%`, background: 'linear-gradient(to right, var(--wb-yellow), var(--wb-red))' }}
-              />
-            </div>
-            <span className="shrink-0">{p0.name}</span>
-          </div>
-          <div className="wb-card bg-white px-3 py-2">
+        <section className="shrink-0 pb-1">
+          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5" style={{ boxShadow: '3px 3px 0 0 #000' }}>
+            <TurnTimer
+              key={turnSeq}
+              seconds={TURN_SECONDS}
+              active={status === 'playing'}
+              onTimeout={handleTimeout}
+            />
             <WordInput
               disabled={!myTurn}
-              placeholder={myTurn ? `"${cho1}${cho2}" 단어를 입력하세요` : '상대 차례…'}
+              placeholder={myTurn ? `"${cho1}${cho2}" 입력` : '상대 차례…'}
               onSubmit={handleSubmit}
-              timerSlot={
-                <TurnTimer
-                  key={turnSeq}
-                  seconds={TURN_SECONDS}
-                  active={status === 'playing'}
-                  onTimeout={handleTimeout}
-                />
-              }
             />
           </div>
         </section>
@@ -171,7 +150,7 @@ export default function ChosungBattlePage() {
               botName={p1.name}
               wordLog={wordLog}
               onRematch={handleRematch}
-              onChangeDifficulty={handleChangeDifficulty}
+              onChangeDifficulty={() => router.push('/chosung')}
               onGoHome={() => router.push('/')}
             />
           )}

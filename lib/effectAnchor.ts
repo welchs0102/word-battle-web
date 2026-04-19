@@ -6,5 +6,5 @@ export function setEffectAnchorY(y: number) {
 
 export function getEffectAnchorY(): number {
   if (anchorY !== null) return anchorY;
-  return window.innerHeight * 0.4;
+  return window.innerHeight * 0.25;
 }

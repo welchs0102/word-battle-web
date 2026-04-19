@@ -7,12 +7,11 @@ import { ScreenShake } from '@/components/ScreenShake';
 import { WordStrike } from '@/components/WordStrike';
 import { TurnTimer } from '@/components/TurnTimer';
 import { WordInput } from '@/components/WordInput';
-import { ChatLog } from '@/components/ChatLog';
+import { BattleArena } from '@/components/BattleArena';
+import { SingleHP } from '@/components/SingleHP';
 import { KOScreen } from '@/components/KOScreen';
 import { getAcceptableHeads } from '@/lib/engine/rules';
-import { MiniHP } from '@/components/MiniHP';
 import { AnimatePresence } from 'framer-motion';
-import { Logo } from '@/components/Logo';
 
 const TURN_SECONDS = 10;
 
@@ -59,10 +58,6 @@ export default function BattlePage() {
     setTurnSeq((s) => s + 1);
   };
 
-  const handleChangeDifficulty = () => {
-    router.push('/word-battle');
-  };
-
   const handleSubmit = (word: string) => {
     submitPlayerWord(word);
     setTurnSeq((s) => s + 1);
@@ -77,40 +72,44 @@ export default function BattlePage() {
   const myTurn = currentTurn === 0 && status === 'playing';
   const nextHeads = prevWord ? getAcceptableHeads(prevWord.slice(-1)) : null;
 
+  const centerHint = nextHeads ? (
+    <div className="flex gap-1">
+      {nextHeads.map((h) => (
+        <span key={h} className="font-display text-lg border-2 border-black bg-wb-yellow px-2 py-0.5" style={{ boxShadow: '2px 2px 0 0 #000' }}>
+          {h}
+        </span>
+      ))}
+    </div>
+  ) : (
+    <span className="text-xs opacity-40 font-bold">자유</span>
+  );
+
   return (
     <ScreenShake>
-      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-4">
-        {/* 로고 — 홈으로 돌아가기 */}
-        <div className="shrink-0 pt-2 pb-1 flex justify-center">
-          <Logo size="sm" />
-        </div>
+      <main className="flex flex-col h-dvh max-w-2xl mx-auto w-full px-2">
+        <SingleHP name={p1.name} hp={p1.hp} maxHp={p1.maxHp} align="left" />
 
-        <div className="flex-1 min-h-0 py-2">
-          <ChatLog wordLog={wordLog} playerName={p0.name} botName={p1.name} />
-        </div>
+        <BattleArena
+          wordLog={wordLog}
+          playerName={p0.name}
+          opponentName={p1.name}
+          centerSlot={centerHint}
+        />
 
-        <section className="shrink-0 pb-3">
-          <MiniHP
-            leftName={p1.name}
-            leftHp={p1.hp}
-            rightName={p0.name}
-            rightHp={p0.hp}
-            maxHp={p1.maxHp}
-            nextHeads={nextHeads}
-          />
-          <div className="wb-card bg-white px-3 py-2">
+        <SingleHP name={p0.name} hp={p0.hp} maxHp={p0.maxHp} align="right" />
+
+        <section className="shrink-0 pb-1">
+          <div className="flex items-center gap-2 bg-white border-2 border-black px-2 py-1.5" style={{ boxShadow: '3px 3px 0 0 #000' }}>
+            <TurnTimer
+              key={turnSeq}
+              seconds={TURN_SECONDS}
+              active={status === 'playing'}
+              onTimeout={handleTimeout}
+            />
             <WordInput
               disabled={!myTurn}
-              placeholder={myTurn ? '단어를 입력하세요' : '상대 차례…'}
+              placeholder={myTurn ? '단어 입력' : '상대 차례…'}
               onSubmit={handleSubmit}
-              timerSlot={
-                <TurnTimer
-                  key={turnSeq}
-                  seconds={TURN_SECONDS}
-                  active={status === 'playing'}
-                  onTimeout={handleTimeout}
-                />
-              }
             />
           </div>
         </section>
@@ -125,7 +124,7 @@ export default function BattlePage() {
               botName={p1.name}
               wordLog={wordLog}
               onRematch={handleRematch}
-              onChangeDifficulty={handleChangeDifficulty}
+              onChangeDifficulty={() => router.push('/word-battle')}
               onGoHome={() => router.push('/')}
             />
           )}
