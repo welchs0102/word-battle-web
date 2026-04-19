@@ -86,7 +86,7 @@ export default function BattlePage() {
 
   return (
     <ScreenShake>
-      <main className="flex flex-col h-[45dvh] sm:h-[70dvh] max-w-2xl mx-auto w-full px-2 sm:px-4">
+      <main className="flex flex-col h-[45dvh] sm:h-dvh max-w-2xl mx-auto w-full px-2 sm:px-4">
         <section className="shrink-0 pt-2 pb-1">
           <div className="flex items-center gap-1.5 sm:gap-2 bg-white border-2 border-black px-2 py-1 sm:px-3 sm:py-2" style={{ boxShadow: '3px 3px 0 0 #000' }}>
             <TurnTimer
@@ -99,6 +99,7 @@ export default function BattlePage() {
               disabled={!myTurn}
               placeholder={myTurn ? '단어 입력' : '상대 차례…'}
               onSubmit={handleSubmit}
+              showCoachMark={wordLog.length === 0}
             />
           </div>
         </section>
@@ -108,6 +109,7 @@ export default function BattlePage() {
           playerHp={p0.hp}
           opponentName={p1.name}
           opponentHp={p1.hp}
+          maxHp={p0.maxHp}
           centerSlot={centerHint}
         />
 

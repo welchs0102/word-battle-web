@@ -1,24 +1,44 @@
 'use client';
 
+const DAMAGE_PER_HIT = 10;
+
 type Props = {
   playerName: string;
   playerHp: number;
   opponentName: string;
   opponentHp: number;
+  maxHp: number;
   centerSlot?: React.ReactNode;
 };
 
-export function StatusBar({ playerName, playerHp, opponentName, opponentHp, centerSlot }: Props) {
+function Hearts({ hp, maxHp }: { hp: number; maxHp: number }) {
+  const total = Math.round(maxHp / DAMAGE_PER_HIT);
+  const alive = Math.max(0, Math.round(hp / DAMAGE_PER_HIT));
   return (
-    <div className="flex items-center justify-between px-1 py-0.5 sm:py-1 text-xs sm:text-sm font-bold">
-      <div className="flex items-center gap-1">
-        <span className="opacity-60">{opponentName}</span>
-        <span className="font-display text-base sm:text-lg text-[var(--wb-red)]">{opponentHp}</span>
+    <span className="flex gap-0.5">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          className={`text-lg sm:text-2xl transition-all duration-300 ${i < alive ? 'scale-100' : 'scale-75 grayscale opacity-40'}`}
+        >
+          {i < alive ? '\u2764\uFE0F' : '\u{1F5A4}'}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function StatusBar({ playerName, playerHp, opponentName, opponentHp, maxHp, centerSlot }: Props) {
+  return (
+    <div className="flex items-center justify-between px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm font-bold">
+      <div className="flex flex-col items-start gap-0.5">
+        <span className="opacity-50 text-[10px] sm:text-xs">{opponentName}</span>
+        <Hearts hp={opponentHp} maxHp={maxHp} />
       </div>
       {centerSlot && <div className="shrink-0">{centerSlot}</div>}
-      <div className="flex items-center gap-1">
-        <span className="font-display text-base sm:text-lg text-[var(--wb-blue)]">{playerHp}</span>
-        <span className="opacity-60">{playerName}</span>
+      <div className="flex flex-col items-end gap-0.5">
+        <span className="opacity-50 text-[10px] sm:text-xs">{playerName}</span>
+        <Hearts hp={playerHp} maxHp={maxHp} />
       </div>
     </div>
   );
