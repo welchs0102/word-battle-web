@@ -11,9 +11,10 @@ type Props = {
   opponentName: string;
   showCoachMark?: boolean;
   label?: string;
+  opponentTyping?: boolean;
 };
 
-export function BattleArena({ wordLog, playerName, opponentName, showCoachMark, label }: Props) {
+export function BattleArena({ wordLog, playerName, opponentName, showCoachMark, label, opponentTyping }: Props) {
   const lastOpponent = [...wordLog].reverse().find((e) => e.speaker === 1);
   const lastPlayer = [...wordLog].reverse().find((e) => e.speaker === 0);
   const empty = !lastOpponent && !lastPlayer;
@@ -54,7 +55,19 @@ export function BattleArena({ wordLog, playerName, opponentName, showCoachMark, 
           <>
             <div className="flex-1 min-w-0 py-3 sm:py-6">
               <AnimatePresence mode="popLayout">
-                {lastOpponent ? (
+                {opponentTyping ? (
+                  <motion.div
+                    key="opponent-typing"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="flex flex-col items-start"
+                  >
+                    <span className="text-[10px] sm:text-xs font-bold opacity-50 px-1 mb-0.5">{opponentName}</span>
+                    <span className="font-display text-lg sm:text-2xl px-4 py-1.5 sm:px-6 sm:py-2.5 border-3 border-black bg-black text-white inline-block animate-pulse" style={{ boxShadow: '4px 4px 0 0 #000' }}>
+                      입력 중...
+                    </span>
+                  </motion.div>
+                ) : lastOpponent ? (
                   <motion.div
                     key={lastOpponent.word}
                     initial={{ opacity: 0, x: -20, scale: 0.9 }}

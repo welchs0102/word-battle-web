@@ -117,13 +117,14 @@ export default function OnlinePage() {
                 placeholder="코드 입력"
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                className="wb-card bg-white px-4 py-3 font-display text-xl outline-none text-center flex-1 uppercase tracking-widest"
+                className="wb-card bg-white px-3 py-2.5 font-display text-xl outline-none text-center flex-1 min-w-0 uppercase tracking-widest"
                 maxLength={4}
               />
               <button
                 onClick={() => joinRoom(name || '익명', joinCode, PARTY_HOST)}
                 disabled={joinCode.length < 4}
-                className="wb-btn bg-wb-yellow text-xl px-6 py-3 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="shrink-0 bg-wb-yellow font-display text-xl px-4 py-2.5 border-2 border-black disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ boxShadow: '3px 3px 0 0 #000' }}
               >
                 참여
               </button>
@@ -163,11 +164,11 @@ export default function OnlinePage() {
   return (
     <ScreenShakeOnline>
       <main className="flex flex-col h-[45dvh] sm:h-dvh max-w-2xl mx-auto w-full px-2 sm:px-4">
-        <div className="shrink-0 pt-1 flex justify-center">
+        <div className="shrink-0 pt-3 flex justify-center">
           <Logo size="sm" />
         </div>
 
-        <section className="shrink-0 py-1">
+        <section className="shrink-0 py-2">
           <div className="flex items-center gap-1.5 sm:gap-2 bg-white border-2 border-black px-2 py-1.5 sm:px-3 sm:py-2.5" style={{ boxShadow: '3px 3px 0 0 #000' }}>
             <WordInput
               disabled={!myTurn}
@@ -199,6 +200,7 @@ export default function OnlinePage() {
           playerName={me.name}
           opponentName={opponent.name}
           showCoachMark={myTurn}
+          opponentTyping={!myTurn && status === 'playing'}
           label="대결"
         />
 

@@ -42,7 +42,6 @@ export function WordInput({ disabled, placeholder, onSubmit }: Props) {
         spellCheck={false}
         enterKeyHint="send"
         lang="ko"
-        readOnly={disabled}
         placeholder={placeholder}
         value={disabled ? '' : value}
         onChange={(e) => { if (!disabled) setValue(e.target.value); }}
